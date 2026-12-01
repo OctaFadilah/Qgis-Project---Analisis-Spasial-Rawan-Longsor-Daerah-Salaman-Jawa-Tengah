@@ -1,29 +1,48 @@
-# Qgis-Project---Analisis-Spasial-Rawan-Longsor-Daerah-Salaman-Jawa-Tengah
+# Landslide Susceptibility Mapping in Salaman District, Magelang Regency
 
-# Analisis Spasial Kerawanan Tanah Longsor di Kecamatan Salaman, Kabupaten Magelang
+Spatial multi-criteria hazard analysis evaluating landslide susceptibility across Salaman District and the surrounding Menoreh Hills, Central Java, using **QGIS 4.2.3**.
 
-Pemetaan zonasi rawan tanah longsor berbasis Sistem Informasi Geografis (SIG) di wilayah Perbukitan Menoreh, Kecamatan Salaman, Kabupaten Magelang. Proyek ini mengintegrasikan parameter morfometri, geologi, hidrologi, dan tutupan lahan untuk mengidentifikasi zona kritis pergerakan tanah.
+![Landslide Susceptibility Map of Salaman](maps/Peta_Kerentanan_Tanah_Daerah_Kec.Salaman_Jawa Tengah.png)
 
-## Latar Belakang
-Kecamatan Salaman terletak di zona perbukitan struktural Pegunungan Menoreh yang didominasi oleh batuan vulkanik lapuk serta memiliki kelerengan curam. Kombinasi litologi yang rentan pelapukan dan curah hujan tinggi menjadikan wilayah ini rawan mengalami tanah longsor, sehingga pemetaan spasial diperlukan untuk mendukung mitigasi bencana.
+## Project Overview
+Salaman District lies at the transition between the rugged structural terrain of the Menoreh Hills in the southwest and gentler fluvial-volcanic plains in the northeast. This project integrates topographic, geological, hydrological, and vegetation parameters into a **Multi-Criteria Decision Analysis (MCDA) – Weighted Overlay** model to classify terrain into five landslide susceptibility zones at an **8.28 m** spatial resolution (`WGS 84 / UTM Zone 49S`, `EPSG:32749`).
 
-## Sumber Data & Spesifikasi Spasial
-Seluruh pengolahan data spasial dilakukan menggunakan sistem koordinat proyeksi **WGS 84 / UTM Zone 49S (EPSG:32749)** dengan resolusi piksel acuan **~8,28 meter**:
-* **Topografi & Morfometri:** DEMNAS (Badan Informasi Geospasial) untuk ekstraksi kemiringan lereng (*Slope*) dan *Topographic Wetness Index* (TWI).
-* **Geologi / Litologi:** Peta Geologi Regional (Portal Geospasial ESDM) mencakup satuan Formasi Andesit Tua dan endapan permukaan.
-* **Tutupan Lahan (Vegetasi):** Citra Satelit Sentinel-2 (Band B04 & B08) untuk perhitungan *Normalized Difference Vegetation Index* (NDVI).
-* **Klimatologi:** Data satelit curah hujan CHIRPS.
+## Data Sources & Parameters
+All raster datasets were reprojected to `EPSG:32749`, resampled and aligned to the DEMNAS reference grid (`8.28 m` pixel size), and reclassified into standardized susceptibility scores from `1` (Very Low) to `5` (Very High):
 
-## Metodologi Pengolahan (QGIS & GRASS GIS)
-1. **Pra-Pemrosesan Data:** Reproyeksi seluruh layer ke EPSG:32749, perbaikan geometri vektor (*Fix Geometries*), pemotongan area sesuai AOI (Area Of Interest), serta penyelarasan ukuran piksel raster (*Align Rasters*).
-2. **Ekstraksi Parameter:**
-   * Perhitungan kemiringan lereng (*Slope*) dari data DEMNAS.
-   * Pemodelan kebasahan topografi (*TWI*) menggunakan modul GRASS `r.topidx`.
-   * Perhitungan kerapatan vegetasi (*NDVI*) dari citra Sentinel-2.
-3. **Skoring & Pembobotan (*Weighted Overlay*):** Reklasifikasi setiap parameter ke dalam skala kerawanan 1–5, kemudian digabungkan menggunakan kalkulasi raster terbobot (*Slope* 30%, Litologi 25%, NDVI 20%, Curah Hujan 15%, dan TWI 10%).
+| Parameter | Weight | Source & Spatial Resolution | Processing Method |
+| :--- | :---: | :--- | :--- |
+| **Slope** | 30% | DEMNAS BIG (~8.28 m) | Terrain slope gradient extraction in degrees |
+| **Lithology** | 25% | Geological Map of Yogyakarta Sheet (Badan Geologi) | Vector digitization & scoring (Old Andesite / Kebo-Butak Formation, Young Merapi Deposits, Alluvium) |
+| **NDVI** | 20% | Sentinel-2 ESA (Bands 4 & 8, 10 m) | Normalized Difference Vegetation Index calculation & bilinear alignment |
+| **Rainfall** | 15% | CHIRPS 2.0 (~5.5 km native) | Bilinear resampling to 8.28 m (`238.60 – 332.92 mm`) |
+| **Topographic Wetness Index (TWI)** | 10% | DEMNAS BIG (~8.28 m) | Depressionless DEM filling & GRASS `r.topidx` computation |
 
-## Ringkasan Hasil
-* **Zonasi Rawanan:** Wilayah dengan tingkat kerawanan tinggi hingga sangat tinggi terkonsentrasi pada lereng curam di bagian barat hingga selatan Kecamatan Salaman yang tersusun atas material pelapukan Formasi Andesit Tua dengan kerapatan vegetasi rendah.
+## GIS Workflow
+1. **Preprocessing & CRS Standardization:** Defined the Area of Interest (AOI) boundary and transformed all vector and raster inputs into `EPSG:32749`.
+2. **Morphometric & Hydrological Extraction:** Generated slope gradient and TWI layers from depression-filled DEMNAS elevation data.
+3. **Geological & Remote Sensing Integration:** Digitized lithological formations with topology cleaning (`Fix geometries` and `Difference`) and computed NDVI from Sentinel-2 red and near-infrared bands.
+4. **Grid Alignment & Reclassification:** Resampled CHIRPS precipitation via bilinear interpolation to match the `8.28 m` DEMNAS grid and reclassified all five parameters onto a `1–5` scale.
+5. **Weighted Overlay & Cartographic Layout:** Combined weighted rasters in Raster Calculator, categorized final indices into five susceptibility classes (`Sangat Rendah` to `Sangat Tinggi`) draped over a 3D hillshade relief, and produced an A3 300 DPI cartographic layout.
 
-## Perangkat Lunak yang Digunakan
-* **QGIS** (Pengolahan spasial, kalkulasi raster, dan layout kartografi)
+## Key Spatial Findings & Area Distribution
+Across the **27,023.65 Ha** study area, ground movement susceptibility is dominated by moderate to low hazard zones in the central and northeastern sectors, while high-risk terrain is concentrated along the steep Menoreh Hills ridges in the southwest:
+
+| Susceptibility Class | Indonesian Label | Area (Ha) | Percentage (%) |
+| :--- | :--- | :---: | :---: |
+| **Very Low** | Sangat Rendah | 5,337.21 | 19.75% |
+| **Low** | Rendah | 8,516.44 | 31.51% |
+| **Moderate** | Sedang | 10,511.08 | 38.90% |
+| **High** | Tinggi | 2,658.64 | 9.84% |
+| **Very High** | Sangat Tinggi | 0.28 | 0.001% |
+| **Total** | — | **27,023.65** | **100.00%** |
+
+## Repository Contents
+* `maps/Peta_Kerentanan_Tanah_Daerah_Kec.Salaman_Jawa Tengah.png` — Final A3 300 DPI cartographic map layout.
+* `data/Zona_Kerentanan_Tanah_Kec.Salaman_Jawa Tengah.geojson` — Simplified susceptibility zone polygons (`EPSG:4326`).
+* `data/Batas_AOI.geojson` — Study area boundary polygon (`EPSG:4326`).
+* `data/Statistik_Luas_Kerentanan_Tanah.csv` — Area (`Ha`) and percentage distribution per susceptibility class.
+* `Qgis_SaveFile/Qgis project_Analisis_Kerentanan_Tanah_Kec.Salaman_Jawatengah.qgz` — QGIS project workspace file.
+
+---
+**Author:** Octa Fadilah — Geophysical Engineering (2026)
