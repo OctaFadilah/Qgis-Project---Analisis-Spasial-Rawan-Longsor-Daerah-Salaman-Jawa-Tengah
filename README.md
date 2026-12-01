@@ -1,0 +1,1 @@
+# Qgis-Project---Analisis-Spasial-Rawan-Longsor-Daerah-Salaman-Jawa-Tengah
