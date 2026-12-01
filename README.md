@@ -2,7 +2,7 @@
 
 Spatial multi criteria hazard analysis evaluating landslide susceptibility across Salaman District and the surrounding Menoreh Hills, Central Java, using **QGIS 4.2.3**.
 
-![Landslide Susceptibility Map of Salaman](Maps/Peta_Kerentanan_Tanah_Daerah_Kec.Salaman_Jawa_Tengah.png)
+![Landslide Susceptibility Map of Salaman](Output/Peta_Kerentanan_Tanah_Daerah_Kec.Salaman_Jawa_Tengah.png)
 
 ## Project Overview
 Salaman District lies at the transition between the rugged structural terrain of the Menoreh Hills in the southwest and gentler fluvial-volcanic plains in the northeast. This project integrates topographic, geological, hydrological, and vegetation parameters into a **Multi Criteria Decision Analysis (MCDA) – Weighted Overlay** model to classify terrain into five landslide susceptibility zones at an **8.28 m** spatial resolution (`WGS 84 / UTM Zone 49S`, `EPSG:32749`).
